@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>PDSL Playground</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+    <div class="logo">PDSL</div>
+    <a href="https://github.com/YOUR_USERNAME/pdsl-interpreter" target="_blank">
+        <button class="nav-btn">GitHub</button>
+    </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <h1>Packet Programming, Reinvented</h1>
+    <p>
+        A domain-specific language for real-time packet analysis, protocol testing,
+        and network engineering — built for clarity, safety, and power.
+    </p>
+    <button onclick="scrollToPlayground()">Try Playground ↓</button>
+</section>
+
+<!-- FEATURES -->
+<section class="features">
+    <div class="card">
+        <h3>⚡ First-Class Packets</h3>
+        <p>Manipulate protocols directly without raw byte arrays.</p>
+    </div>
+
+    <div class="card">
+        <h3>🧠 Capture-First Model</h3>
+        <p>Never miss packets with built-in background buffering.</p>
+    </div>
+
+    <div class="card">
+        <h3>🔒 Immutable by Design</h3>
+        <p>Prevent bugs with functional updates and safe execution.</p>
+    </div>
+</section>
+
+<!-- PLAYGROUND -->
+<section class="playground" id="playground">
+    <h2>Interactive Playground</h2>
+
+    <div class="playground-container">
+
+        <!-- CODE -->
+        <div class="editor">
+      <textarea id="code">// TCP Handshake
+layer SynLayer = TCP { flags: "S" }
+filter SynAckFilter = TCP { flags: "SA" }
+
+packet SynPacket = IP { dst: "10.0.0.1" } / SynLayer
+
+send(SynPacket)
+var res = expect(SynAckFilter)
+print(res.TCP.flags)</textarea>
+
+            <div class="controls">
+                <button onclick="runCode()">Run</button>
+                <button onclick="loadExample(1)">TCP</button>
+                <button onclick="loadExample(2)">DNS</button>
+                <button onclick="loadExample(3)">Malformed</button>
+            </div>
+        </div>
+
+        <!-- OUTPUT -->
+        <div class="output">
+            <h3>Output</h3>
+            <pre id="output">Ready...</pre>
+        </div>
+
+    </div>
+</section>
+
+<!-- EXAMPLES -->
+<section class="examples">
+    <h2>Examples</h2>
+
+    <div class="example-grid">
+
+        <div class="example">
+            <h4>TCP Handshake</h4>
+            <pre>
+layer SynLayer = TCP { flags: "S" }
+packet SynPacket = IP { dst: "10.0.0.1" } / SynLayer
+send(SynPacket)
+      </pre>
+        </div>
+
+        <div class="example">
+            <h4>DNS Monitor</h4>
+            <pre>
+filter IsDNS = UDP { dport: 53 }
+var cap = expect(IsDNS)
+print(cap.UDP.payload)
+      </pre>
+        </div>
+
+        <div class="example">
+            <h4>Malformed Packet</h4>
+            <pre>
+packet Malformed = IP() / TCP() / TCP()
+send(Malformed)
+      </pre>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    <p>Built with PDSL • High-Level Network Engineering</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
