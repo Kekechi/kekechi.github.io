@@ -1,6 +1,6 @@
 # The Bug Is in the Edges
 ### What the TanStack GitHub Actions supply-chain attack teaches about trust boundaries
-![[thumbnail.png]]
+![[2026-06-04-the-bug-is-in-the-edges-assets/thumbnail.png]]
 
 A lecturer of mine once made a point I have never been able to shake: that security does not live *inside* individual technologies, but in the small gaps *between* them. That idea has stayed with me ever since — and it is a big part of why I was drawn to security in the first place.
 
@@ -23,7 +23,7 @@ That is also why the incident is worth a security engineer's attention beyond th
 ## The chain, once: execution → state → identity
 
 Here is the whole attack as a single data flow. Each labelled edge is a *handoff* — the point where one boundary's output becomes the next boundary's trusted input. Keep an eye on those edges.
-![[attack-chain.png]]
+![[2026-06-04-the-bug-is-in-the-edges-assets/attack-chain.png]]
 ### Execution: from a fork pull request to code on a trusted runner
 
 A pull request from a fork is supposed to be the *least* trusted thing GitHub Actions handles — read-only token, no secrets, because fork code is untrusted by default. TanStack's benchmark workflow ran on `pull_request_target`, a trigger that deliberately inverts that default so automation can write back to a PR (to label it, to post a benchmark comment). The catch is that `pull_request_target` grants a privileged context — a write token plus secrets — on the understanding that the workflow will treat the PR as inert *data* and never actually run it. This workflow then did the one thing that context's safety depends on never doing: it checked out the fork's PR code and built it.
@@ -44,7 +44,7 @@ jobs:
 This is the textbook "pwn request," and the instructive part is that the maintainer was *not* careless. The author had attempted a trust split — keeping the build job separate and intending it to run "untrusted with read-only permissions." But that mitigation leans on the workflow's `permissions:` block, and `permissions:` does not gate cache writes: the cache save uses a runner-internal token, not the workflow's `GITHUB_TOKEN`. Scoping the job's permissions constrained what it could do to the repository, but not what it could do to the cache — which is exactly what the next stage needed. And one tempting assumption is worth pre-empting: `pull_request_target` *bypasses* GitHub's first-time-contributor approval gate, so this was never held back by a human clicking "approve." It auto-ran the moment the PR was opened.
 
 *Seam-flag:* untrusted fork code is now executing on a privileged runner — and nobody broke in. The door was held open by design. (Hold that thought.)
-![[trust-boundary.png]]
+![[2026-06-04-the-bug-is-in-the-edges-assets/trust-boundary.png]]
 
 ### State: from a one-time foothold to a persistent, cross-run weapon
 

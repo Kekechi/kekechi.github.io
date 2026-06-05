@@ -17,7 +17,7 @@ The description hints at the mechanic: *some hide secrets* is the admin's note w
 flag, and *some notes are better left unread* is the malicious note the admin is tricked into
 opening.
 
-![CrewCTF 2025 "Love Notes" challenge card (Web, 50 points).](challenge-card.png)
+![CrewCTF 2025 "Love Notes" challenge card (Web, 50 points).](2026-06-04-CrewCTF2025-love-notes-assets/challenge-card.png)
 
 ## 2. TL;DR
 
@@ -43,12 +43,12 @@ notes from `/api/notes`, and sends the flag to an external webhook.
 The app is a simple note-taking site. The landing page links to **/login** and **/signup**. The
 default `admin`/`admin` login doesn't work, so I registered an account to explore.
 
-![The Love Note App landing page, with Login and Sign Up links.](landing.png)
+![The Love Note App landing page, with Login and Sign Up links.](2026-06-04-CrewCTF2025-love-notes-assets/landing.png)
 
 The dashboard is the main page: it lists your notes and has a form to add a note with a **title** and
 **content**. Each note has a link to view it and a **report** button.
 
-![Dashboard: a note with its report button, the add-note form, and the "Note reported to the Admin" dialog.](dashboard.png)
+![Dashboard: a note with its report button, the add-note form, and the "Note reported to the Admin" dialog.](2026-06-04-CrewCTF2025-love-notes-assets/dashboard.png)
 
 The report button is the key feature. Clicking it sends the note's id to `/report`, and the UI says
 an admin will review it. This means a bot acts as the admin and can be made to view our content, so
@@ -150,7 +150,7 @@ Content-Security-Policy:
   prefetch-src 'none';  frame-ancestors 'none';  form-action 'self';  frame-src 'none';
 ```
 
-![DevTools showing the /dashboard response headers, including the full Content-Security-Policy.](response-header.png)
+![DevTools showing the /dashboard response headers, including the full Content-Security-Policy.](2026-06-04-CrewCTF2025-love-notes-assets/response-header.png)
 
 Going through the relevant directives:
 
@@ -181,7 +181,7 @@ Refused to execute inline event handler because it violates the following
 Content-Security-Policy directive: "script-src http://localhost:8000/static/dashboard.js ...".
 ```
 
-![Dashboard console: the inline onerror handler blocked by the script-src CSP directive.](CSP-block.png)
+![Dashboard console: the inline onerror handler blocked by the script-src CSP directive.](2026-06-04-CrewCTF2025-love-notes-assets/CSP-block.png)
 
 The inline `onerror` counts as inline script, and `script-src` has no `'unsafe-inline'`. (`img-src
 'none'` would also prevent the image from loading and firing `onerror`.)
@@ -251,7 +251,7 @@ Date: Sun, 7 Nov 1917 11:26:07 GMT
 <note title>: <note content>
 ```
 
-![DevTools showing the /api/notes/:id response headers: the hand-written joke headers, with no Content-Security-Policy or Content-Type.](no-csp-header.png)
+![DevTools showing the /api/notes/:id response headers: the hand-written joke headers, with no Content-Security-Policy or Content-Type.](2026-06-04-CrewCTF2025-love-notes-assets/no-csp-header.png)
 
 Two consequences:
 
@@ -376,7 +376,7 @@ The `<img>` itself only needs a load that fails so the handler fires. The exact 
 packaged into a stored note — split across the note's title and content — is shown in the full
 script in §9.
 
-![webhook.site receiving the exfiltrated notes JSON, including the flag in the title.](webhook.png)
+![webhook.site receiving the exfiltrated notes JSON, including the flag in the title.](2026-06-04-CrewCTF2025-love-notes-assets/webhook.png)
 
 
 ## 9. Full exploit
